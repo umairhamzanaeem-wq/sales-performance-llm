@@ -1,0 +1,209 @@
+{
+	"info": {
+		"_postman_id": "sales-analysis-api-collection",
+		"name": "Sales Analysis API",
+		"description": "Collection for testing Sales Team Performance Analysis API endpoints",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Root Endpoint",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Individual Representative Performance",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/rep_performance?rep_id=REP_001",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"rep_performance"
+					],
+					"query": [
+						{
+							"key": "rep_id",
+							"value": "REP_001"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Team Performance",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/team_performance",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"team_performance"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Performance Trends - Monthly",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/performance_trends?time_period=monthly",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"performance_trends"
+					],
+					"query": [
+						{
+							"key": "time_period",
+							"value": "monthly"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Performance Trends - Weekly",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/performance_trends?time_period=weekly",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"performance_trends"
+					],
+					"query": [
+						{
+							"key": "time_period",
+							"value": "weekly"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Performance Trends - Daily",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/performance_trends?time_period=daily",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"performance_trends"
+					],
+					"query": [
+						{
+							"key": "time_period",
+							"value": "daily"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload Sales Data",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\n  {\n    \"rep_id\": \"REP_TEST_001\",\n    \"date\": \"2024-01-15T10:30:00\",\n    \"amount\": 1500.00,\n    \"product\": \"Laptop\",\n    \"region\": \"North\",\n    \"customer_type\": \"Enterprise\"\n  },\n  {\n    \"rep_id\": \"REP_TEST_002\",\n    \"date\": \"2024-01-16T14:20:00\",\n    \"amount\": 2500.00,\n    \"product\": \"Smartphone\",\n    \"region\": \"South\",\n    \"customer_type\": \"SMB\"\n  }\n]"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/upload_data",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"upload_data"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		}
+	]
+}
