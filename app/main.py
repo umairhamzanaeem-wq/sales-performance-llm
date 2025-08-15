@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 from .services.cohere_service import CohereService
 from .services.data_service import DataService
-from .models.sales_models import SalesData, PerformanceResponse
+
 
 # Load environment variables
 load_dotenv()
@@ -43,8 +43,7 @@ async def root():
         "endpoints": {
             "individual_performance": "/api/rep_performance",
             "team_performance": "/api/team_performance", 
-            "performance_trends": "/api/performance_trends",
-            "upload_data": "/api/upload_data"
+            "performance_trends": "/api/performance_trends"
         }
     }
 
@@ -147,23 +146,6 @@ async def get_performance_trends(
             }
         
         return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-@app.post("/api/upload_data")
-async def upload_sales_data(data: List[SalesData]):
-    """
-    Upload sales data to the system
-    """
-    try:
-        # Convert to DataFrame and save
-        df = pd.DataFrame([item.dict() for item in data])
-        data_service.save_data(df)
-        
-        return {
-            "message": f"Successfully uploaded {len(data)} sales records",
-            "records_count": len(data)
-        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

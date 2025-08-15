@@ -290,8 +290,149 @@ class CohereService:
 
     def _generate_local_analysis(self, data: pd.DataFrame, rep_id: str = None, analysis_type: str = "individual") -> Dict[str, Any]:
         """Fallback local analysis when Cohere API is not available"""
-        # This is the same local analysis logic from the original LLMService
-        # Import it from the existing service or copy the logic here
-        from .llm_service import LLMService
-        llm_service = LLMService()
-        return llm_service._generate_local_analysis(data, rep_id, analysis_type)
+        try:
+            if analysis_type == "individual" and rep_id:
+                # Individual performance analysis
+                data['rep_id'] = data['rep_id'].astype(str)
+                rep_data = data[data['rep_id'] == str(rep_id)]
+                if rep_data.empty:
+                    return {"error": f"No data found for representative {rep_id}"}
+                
+                # Get representative name
+                rep_name = "Unknown"
+                if 'employee_name' in rep_data.columns:
+                    rep_name = rep_data['employee_name'].iloc[0] if not rep_data['employee_name'].empty else "Unknown"
+                
+                total_sales = rep_data['amount'].sum()
+                total_transactions = len(rep_data)
+                avg_sale = total_sales / total_transactions if total_transactions > 0 else 0
+                
+                total_leads = rep_data['lead_taken'].sum() if 'lead_taken' in rep_data.columns else 0
+                total_tours = rep_data['tours_booked'].sum() if 'tours_booked' in rep_data.columns else 0
+                total_applications = rep_data['applications'].sum() if 'applications' in rep_data.columns else 0
+                
+                lead_to_tour_rate = (total_tours / total_leads * 100) if total_leads > 0 else 0
+                tour_to_app_rate = (total_applications / total_tours * 100) if total_tours > 0 else 0
+                lead_to_app_rate = (total_applications / total_leads * 100) if total_leads > 0 else 0
+                
+                analysis = f"""
+                📊 LOCAL PERFORMANCE ANALYSIS FOR {rep_name} (ID: {rep_id})
+                
+                Performance Summary:
+                • Total Sales: ${total_sales:,.2f}
+                • Total Transactions: {total_transactions}
+                • Average Sale: ${avg_sale:,.2f}
+                • Lead to Tour Rate: {lead_to_tour_rate:.1f}%
+                • Tour to Application Rate: {tour_to_app_rate:.1f}%
+                • Lead to Application Rate: {lead_to_app_rate:.1f}%
+                
+                This is a local analysis generated when Cohere AI is unavailable.
+                For more detailed insights, please ensure Cohere API is accessible.
+                """
+                
+                return {
+                    "rep_id": rep_id,
+                    "rep_name": rep_name,
+                    "analysis": analysis,
+                    "metrics": {
+                        "total_sales": total_sales,
+                        "total_transactions": total_transactions,
+                        "average_sale": avg_sale,
+                        "lead_to_tour_rate": round(lead_to_tour_rate, 1),
+                        "tour_to_app_rate": round(tour_to_app_rate, 1),
+                        "lead_to_app_rate": round(lead_to_app_rate, 1)
+                    }
+                }
+            
+            elif analysis_type == "team":
+                # Team performance analysis
+                total_sales = data['amount'].sum()
+                total_transactions = len(data)
+                unique_reps = data['rep_id'].nunique()
+                avg_sale = total_sales / total_transactions if total_transactions > 0 else 0
+                
+                total_leads = data['lead_taken'].sum() if 'lead_taken' in data.columns else 0
+                total_tours = data['tours_booked'].sum() if 'tours_booked' in data.columns else 0
+                total_applications = data['applications'].sum() if 'applications' in data.columns else 0
+                
+                lead_to_tour_rate = (total_tours / total_leads * 100) if total_leads > 0 else 0
+                tour_to_app_rate = (total_applications / total_tours * 100) if total_tours > 0 else 0
+                lead_to_app_rate = (total_applications / total_leads * 100) if total_leads > 0 else 0
+                
+                analysis = f"""
+                📊 LOCAL TEAM PERFORMANCE ANALYSIS
+                
+                Team Overview:
+                • Total Sales: ${total_sales:,.2f}
+                • Total Transactions: {total_transactions:,}
+                • Active Representatives: {unique_reps}
+                • Average Sale: ${avg_sale:,.2f}
+                • Lead to Tour Rate: {lead_to_tour_rate:.1f}%
+                • Tour to Application Rate: {tour_to_app_rate:.1f}%
+                • Lead to Application Rate: {lead_to_app_rate:.1f}%
+                
+                This is a local analysis generated when Cohere AI is unavailable.
+                For more detailed insights, please ensure Cohere API is accessible.
+                """
+                
+                return {
+                    "analysis": analysis,
+                    "team_metrics": {
+                        "total_sales": total_sales,
+                        "total_transactions": total_transactions,
+                        "unique_representatives": unique_reps,
+                        "average_sale": avg_sale,
+                        "lead_to_tour_rate": round(lead_to_tour_rate, 1),
+                        "tour_to_app_rate": round(tour_to_app_rate, 1),
+                        "lead_to_app_rate": round(lead_to_app_rate, 1)
+                    }
+                }
+            
+            elif analysis_type == "trends":
+                # Trend analysis
+                if 'date' not in data.columns:
+                    return {"error": "Date column not available for trend analysis"}
+                
+                try:
+                    data['date'] = pd.to_datetime(data['date'])
+                    grouped = data.groupby(data['date'].dt.to_period('M'))['amount'].sum()
+                    
+                    if len(grouped) < 2:
+                        return {"error": "Insufficient data for trend analysis"}
+                    
+                    values = list(grouped.values)
+                    periods = list(grouped.keys())
+                    growth_rate = ((values[-1] - values[0]) / values[0]) * 100 if values[0] != 0 else 0
+                    
+                    analysis = f"""
+                    📊 LOCAL TREND ANALYSIS
+                    
+                    Trend Summary:
+                    • Time Period: Monthly
+                    • Total Periods: {len(periods)}
+                    • Total Sales: ${sum(values):,.2f}
+                    • Growth Rate: {growth_rate:.1f}%
+                    • Trend Direction: {"increasing" if growth_rate > 0 else "decreasing" if growth_rate < 0 else "stable"}
+                    
+                    This is a local analysis generated when Cohere AI is unavailable.
+                    For more detailed insights, please ensure Cohere API is accessible.
+                    """
+                    
+                    return {
+                        "analysis": analysis,
+                        "trend_metrics": {
+                            "time_period": "monthly",
+                            "total_periods": len(periods),
+                            "total_sales": sum(values),
+                            "growth_rate": round(growth_rate, 1),
+                            "trend_direction": "increasing" if growth_rate > 0 else "decreasing" if growth_rate < 0 else "stable",
+                            "period_breakdown": [{"period": str(period), "sales": value} for period, value in zip(periods, values)]
+                        }
+                    }
+                except:
+                    return {"error": "Unable to parse date column for trend analysis"}
+            
+            return {"error": "Invalid analysis type"}
+            
+        except Exception as e:
+            return {"error": f"Error in local analysis: {str(e)}"}

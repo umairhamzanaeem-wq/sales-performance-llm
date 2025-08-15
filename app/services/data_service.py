@@ -147,24 +147,7 @@ class DataService:
             return df[df['rep_id'] == str(rep_id)]
         return pd.DataFrame()
     
-    def save_data(self, df: pd.DataFrame):
-        """Save new data to the system"""
-        try:
-            # Load existing data
-            existing_df = self.get_all_data()
-            
-            if existing_df.empty:
-                # If no existing data, save the new data directly
-                df.to_csv(self.data_file, index=False)
-            else:
-                # Append new data to existing data
-                combined_df = pd.concat([existing_df, df], ignore_index=True)
-                combined_df.to_csv(self.data_file, index=False)
-            
-            print(f"Data saved successfully. Total records: {len(self.get_all_data())}")
-        except Exception as e:
-            print(f"Error saving data: {e}")
-            raise
+
     
     def calculate_trend_metrics(self, data: pd.DataFrame, time_period: str) -> Dict[str, Any]:
         """Calculate trend metrics for the specified time period"""
@@ -242,35 +225,4 @@ class DataService:
                 "total_sales": 0
             }
     
-    def get_top_performers(self, limit: int = 5) -> List[Dict[str, Any]]:
-        """Get top performing representatives"""
-        df = self.get_all_data()
-        if df.empty:
-            return []
-        
-        top_performers = df.groupby('rep_id')['amount'].sum().nlargest(limit)
-        
-        return [
-            {
-                "rep_id": rep_id,
-                "total_sales": float(total_sales),
-                "rank": i + 1
-            }
-            for i, (rep_id, total_sales) in enumerate(top_performers.items())
-        ]
-    
-    def get_product_performance(self) -> Dict[str, float]:
-        """Get product performance summary"""
-        df = self.get_all_data()
-        if df.empty:
-            return {}
-        
-        return df.groupby('product')['amount'].sum().to_dict()
-    
-    def get_regional_performance(self) -> Dict[str, float]:
-        """Get regional performance summary"""
-        df = self.get_all_data()
-        if df.empty:
-            return {}
-        
-        return df.groupby('region')['amount'].sum().to_dict()
+
