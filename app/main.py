@@ -1,11 +1,5 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import Optional, List, Dict, Any
-import pandas as pd
-import json
-from datetime import datetime, timedelta
-import os
 from dotenv import load_dotenv
 
 from .services.cohere_service import CohereService
